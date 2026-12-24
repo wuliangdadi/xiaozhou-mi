@@ -1,5 +1,5 @@
 # -*- coding: utf8 -*-
-import requests, time, datetime, re, sys, os, json, random, math, traceback
+import requests, time, datetime, re, sys, os, json, random, traceback
 global skey,sckey,base_url,req_url,corpid,corpsecret,agentid,touser,toparty,totag,open_get_weather,area,qweather
 
 class MiMotion():
@@ -224,48 +224,23 @@ class MiMotion():
             return 0, 0, 0
 
     def main(self):
-        import time, random, math, traceback, requests, re
-    
-        # ---------- 1. 获取步数比例 ----------
-        try:
-            user = str(self.check_item.get("user"))
-            password = str(self.check_item.get("password"))
-            hea = {'User-Agent': 'Mozilla/5.0'}
-            url = 'https://apps.game.qq.com/CommArticle/app/reg/gdate.php'  # 去空格
-            r = requests.get(url, headers=hea, timeout=10)
-            if r.status_code != 200:
-                print(f'[步数比例] 状态码={r.status_code} 响应={r.text}')
-                hour = 12  # 给个默认值
-            else:
-                reg = re.search(r'\d{4}-\d{2}-\d{2} (\d{2}):\d{2}:\d{2}', r.text)
-                hour = int(reg.group(1)) if reg else 12
-            min_ratio = int(hour) / 22
-            max_ratio = int(hour) / 21
-            step_ratio = random.uniform(min_ratio, max_ratio)
-        except Exception as e:
-            print('[步数比例] 异常:', e)
-            step_ratio = random.uniform(0.5, 0.9)
-    
-        # ---------- 2. 计算步数范围 ----------
-        try:
-            min_step = math.ceil(int(self.check_item.get("min_step", 10000)) * step_ratio)
-            max_step = math.ceil(int(self.check_item.get("max_step", 19999)) * step_ratio)
-            if min_step > max_step:
-                min_step, max_step = max_step, min_step
-        except Exception as e:
-            print(f'步数范围初始化失败: {e}，使用默认值')
-            min_step, max_step = 10000, 19999
-    
+        import time, random, traceback, requests
+
+        user = str(self.check_item.get("user"))
+        password = str(self.check_item.get("password"))
+
+        # ---------- 1. 随机生成步数，包含上下限 ----------
+        min_step, max_step = 9000, 16666
         step = str(random.randint(min_step, max_step))
     
-        # ---------- 3. 登录 ----------
+        # ---------- 2. 登录 ----------
         login_token, userid, app_token = self.login(user, password)
         if 0 in (login_token, userid, app_token):
             msg = f"帐号信息: {user[:4]}****{user[-4:]}\n修改信息: 登录失败\n"
             print(msg)
             return msg
     
-        # ---------- 4. 提交步数 ----------
+        # ---------- 3. 提交步数 ----------
         try:
             t = self.get_time()
             today = time.strftime("%F")
